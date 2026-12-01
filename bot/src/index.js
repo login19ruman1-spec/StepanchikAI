@@ -24,8 +24,8 @@ const externalInvite = /\b(discord|дискорд|дс|телеграм|telegram
 
 
 const ruItemNames = {
-  'верстак':'crafting_table','кирка':'wooden_pickaxe','каменная кирка':'stone_pickaxe',
-  'железная кирка':'iron_pickaxe','печь':'furnace','сундук':'chest','щит':'shield',
+  'верстак':'crafting_table','кирка':'wooden_pickaxe','кирку':'wooden_pickaxe','каменная кирка':'stone_pickaxe','каменную кирку':'stone_pickaxe',
+  'железная кирка':'iron_pickaxe','железную кирку':'iron_pickaxe','печь':'furnace','сундук':'chest','щит':'shield',
   'меч':'wooden_sword','каменный меч':'stone_sword','железный меч':'iron_sword',
   'факел':'torch','хлеб':'bread','ведро':'bucket','стекло':'glass','лестница':'ladder'
 };
@@ -40,7 +40,7 @@ function russianCommand(message) {
   if (/(добудь|собери|наруби|добывай).*(дерев|древесин|брев)|^(дерево|древесина)$/.test(clean)) return { action:'gather_wood' };
   if (/^(построй|строй|сделай).*(дом|жилищ|убежищ)/.test(clean) || /^(дом|построй дом)$/.test(clean)) return { action:'build_house' };
   if (/^(экипируйся|надень броню|вооружись|снарядись)/.test(clean)) return { action:'gear_up' };
-  if (/^(скрафти|создай|сделай предмет|крафт)/.test(clean)) {
+  if (/^(скрафти|создай|сделай|крафт)/.test(clean)) {
     const target = Object.keys(ruItemNames).sort((a,b)=>b.length-a.length).find(k=>clean.includes(k));
     const raw = clean.match(/(?:скрафти|создай|сделай предмет|крафт)\s+([a-z0-9_]+)/i)?.[1];
     return { action:'craft', target: target ? ruItemNames[target] : (raw || '') };
