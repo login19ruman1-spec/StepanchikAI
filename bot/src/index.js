@@ -30,7 +30,7 @@ const ruItemNames = {
   'факел':'torch','хлеб':'bread','ведро':'bucket','стекло':'glass','лестница':'ladder'
 };
 function russianCommand(message) {
-  const text = message.toLowerCase().replace(/[ё]/g,'е').replace(/[!?.,:;]/g,' ').replace(/\\s+/g,' ').trim();
+  const text = message.toLowerCase().replace(/[ё]/g,'е').replace(/[!?.,:;]/g,' ').replace(/\s+/g,' ').trim();
   const addressed = text.includes(name.toLowerCase()) || text.startsWith('!степанчик') || text.startsWith('степанчик');
   if (!addressed) return null;
   const clean = text.replace(/!?степанчик/g,'').trim();
@@ -42,11 +42,11 @@ function russianCommand(message) {
   if (/^(экипируйся|надень броню|вооружись|снарядись)/.test(clean)) return { action:'gear_up' };
   if (/^(скрафти|создай|сделай предмет|крафт)/.test(clean)) {
     const target = Object.keys(ruItemNames).sort((a,b)=>b.length-a.length).find(k=>clean.includes(k));
-    const raw = clean.match(/(?:скрафти|создай|сделай предмет|крафт)\\s+([a-z0-9_]+)/i)?.[1];
+    const raw = clean.match(/(?:скрафти|создай|сделай предмет|крафт)\s+([a-z0-9_]+)/i)?.[1];
     return { action:'craft', target: target ? ruItemNames[target] : (raw || '') };
   }
   if (/^(дуэль|атакуй|сразись)/.test(clean)) {
-    const target = clean.replace(/^(дуэль|атакуй|сразись)\\s*/,'').trim();
+    const target = clean.replace(/^(дуэль|атакуй|сразись)\s*/,'').trim();
     return { action:'pvp', target };
   }
   if (/^(помощь|команды|что умеешь)/.test(clean)) return { action:'help' };
@@ -55,7 +55,8 @@ function russianCommand(message) {
 function showHelp() {
   bot.chat('Команды: Степанчик иди за мной; стой; исследуй; добудь дерево; скрафти верстак/кирку/печь; построй дом; экипируйся; дуэль Ник. Всё пишется в чат.');
 }
-\nfunction observation() {
+
+function observation() {
   const pos = bot.entity?.position;
   return {
     health: bot.health, food: bot.food,
