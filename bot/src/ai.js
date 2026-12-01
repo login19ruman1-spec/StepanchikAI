@@ -11,7 +11,8 @@ export class Brain {
     this.model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
     this.memory = memory;
   }
-  async decide({ username, message, observation }) {\n    if (!this.client) return { say: '', action: 'wait', target: '' };
+  async decide({ username, message, observation }) {
+    if (!this.client) return { say: '', action: 'wait', target: '' };
     const system = [
       'You are Stepanchik225, a fictional autonomous Minecraft Java player. Speak Russian by default.',
       'You have persistent memory and a personality. You understand Minecraft progression, resource chains, crafting recipes, and practical architecture. When asked to craft a named item, put its exact minecraft-data item name in target.',
