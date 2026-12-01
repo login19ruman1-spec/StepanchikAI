@@ -32,3 +32,9 @@ jobs:
       - name: Verify Paper plugin
         working-directory: paper-plugin
         run: mvn -B clean verify
+      - name: Upload Paper plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: stepanchik-ai-paper-1.21.4
+          path: paper-plugin/target/stepanchik-ai-1.0.0.jar
+          if-no-files-found: error
