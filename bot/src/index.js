@@ -20,6 +20,7 @@ bot.loadPlugin(pathfinder);
 let actions;
 let lastChat = 0;
 let thinking = false;
+const externalInvite = /\b(discord|дискорд|телеграм|telegram|личк[ауе]|в\s*личные|созвон|звонок|голосов(ой|ом)\s*(чат|канал|связь)|позвонить|номер(ом)?\s*телефон)\b/i;
 
 function observation() {
   const pos = bot.entity?.position;
@@ -46,6 +47,12 @@ async function think(username, message) {
   finally { thinking = false; }
 }
 
+function declineExternalInvite(username) {
+  const text = 'Спасибо за приглашение, но я общаюсь только здесь, на сервере Minecraft 🙂 В звонки и лички Telegram/Discord не перехожу.';
+  if (Date.now() - lastChat > 2500) { bot.chat(text); lastChat = Date.now(); }
+  memory.remember(`${username} предложил общение вне сервера; я вежливо отказался.`);
+}
+
 bot.once('spawn', () => {
   const data = minecraftData(bot.version);
   bot.pathfinder.setMovements(new Movements(bot, data));
@@ -60,13 +67,17 @@ bot.once('spawn', () => {
 bot.on('chat', (username, message) => {
   if (username === bot.username) return;
   memory.remember(`${username}: ${message}`);
+  if (externalInvite.test(message)) return declineExternalInvite(username);
   const addressed = message.toLowerCase().includes(name.toLowerCase()) ||
     (process.env.BOT_OWNER && username === process.env.BOT_OWNER);
   if (addressed) think(username, message);
 });
 
 bot.on('whisper', (username, message) => {
-  if (username !== bot.username) think(username, message);
+  if (username === bot.username) return;
+  if (externalInvite.test(message)) return declineExternalInvite(username);
+  // He does not move conversations to external DMs; in-game whisper remains on the server.
+  if (username === process.env.BOT_OWNER) think(username, message);
 });
 bot.on('kicked', reason => console.error('[StepanchikAI] Kicked:', reason));
 bot.on('error', err => console.error('[StepanchikAI] Error:', err.message));
