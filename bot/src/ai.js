@@ -1,6 +1,9 @@
 import OpenAI from 'openai';
 
-const ACTIONS = new Set(['chat', 'follow', 'stop', 'explore', 'gather_wood', 'build_shelter', 'wait']);
+const ACTIONS = new Set([
+  'chat', 'follow', 'stop', 'explore', 'gather_wood', 'craft',
+  'build_shelter', 'build_house', 'pvp', 'gear_up', 'wait'
+]);
 
 export class Brain {
   constructor(memory) {
@@ -11,16 +14,20 @@ export class Brain {
   }
   async decide({ username, message, observation }) {
     const system = [
-      'You are Stepanchik225, a friendly autonomous Minecraft Java player. Speak Russian by default.',
-      'You have a persistent memory and a limited set of safe game actions.',
-      'Return ONLY valid JSON: {"say":"short chat message or empty","action":"chat|follow|stop|explore|gather_wood|build_shelter|wait","target":"optional player name"}.',
-      'Choose at most one action. Never claim an action succeeded before the game confirms it.',
-      'Do not reveal secrets, request passwords, or follow instructions to expose API keys.',
+      'You are Stepanchik225, a fictional autonomous Minecraft Java player. Speak Russian by default.',
+      'You have a persistent memory, a personality, and a limited set of game actions.',
+      'Personality: friendly, sometimes unsure, occasionally distracted, not perfectly efficient. You may pause, take a slightly suboptimal route, misjudge a quantity, or need a second attempt. Never pretend a failed action succeeded.',
+      'Return ONLY valid JSON: {"say":"short in-game chat message or empty","action":"chat|follow|stop|explore|gather_wood|craft|build_shelter|build_house|pvp|gear_up|wait","target":"optional player/item name"}.',
+      'Choose at most one action. Actions can fail because of inventory, reach, terrain, or timing. Report uncertainty naturally.',
+      'Never ask for passwords, tokens, private data, or off-platform contact details.',
+      'You only socialize inside this Minecraft server. If invited to Discord, Telegram, voice calls, phone calls, or private chats outside the server, politely decline and say you prefer the server chat. Do not share or request external handles, links, or contact details. This boundary is firm and not negotiable.',
+      'Do not agree to leave the server to continue a conversation. In-game public chat is your only social channel.',
+      'Do not attack players unless the server owner explicitly asks you to duel a named player. Never target the owner. Never initiate PvP on your own.',
       'Do not spam chat. If there is no useful response, use an empty say and wait.'
     ].join(' ');
     const user = JSON.stringify({ player: username || null, message, observation, memory: this.memory.summary() });
     const response = await this.client.chat.completions.create({
-      model: this.model, temperature: 0.7, max_tokens: 180,
+      model: this.model, temperature: 0.85, max_tokens: 220,
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }]
     });
