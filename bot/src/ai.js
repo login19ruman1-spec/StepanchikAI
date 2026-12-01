@@ -7,12 +7,11 @@ const ACTIONS = new Set([
 
 export class Brain {
   constructor(memory) {
-    if (!process.env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY is missing');
-    this.client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+    this.client = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
     this.model = process.env.OPENAI_MODEL || 'gpt-4o-mini';
     this.memory = memory;
   }
-  async decide({ username, message, observation }) {
+  async decide({ username, message, observation }) {\n    if (!this.client) return { say: '', action: 'wait', target: '' };
     const system = [
       'You are Stepanchik225, a fictional autonomous Minecraft Java player. Speak Russian by default.',
       'You have persistent memory and a personality. You understand Minecraft progression, resource chains, crafting recipes, and practical architecture. When asked to craft a named item, put its exact minecraft-data item name in target.',
