@@ -37,9 +37,9 @@ For Microsoft-authenticated accounts, set `MC_AUTH=microsoft` and `MC_USERNAME` 
 ## Gameplay
 The bot can:
 - Follow players, explore, collect nearby logs and remember what happened.
-- Craft useful early-game items when recipes, materials, and a crafting table are available.
+- Plan crafting recursively from the complete crafting-table recipe catalogue supplied by the active Minecraft version. It can craft intermediate ingredients and can target a named item when requested, provided all required resources and stations are available.
 - Equip the best sword and armor it currently carries.
-- Build a small shelter or a larger 7×7 house blueprint with floor, walls, windows, doorway, and raised roof.
+- Generate different house layouts: varied footprints, occasional L-shaped plans, one or two floors, different wood/stone palettes, windows, porches, and multiple roof silhouettes. The design is generated per build rather than reusing one fixed blueprint.
 - Fight a named player in a short PvP duel only when the configured server owner explicitly requests it. It will not target the owner or start PvP on its own.
 - Chat in Russian, maintain lightweight local JSON memory, and occasionally choose a useful autonomous action.
 
@@ -64,9 +64,9 @@ See [bot/.env.example](bot/.env.example) and [paper-plugin/src/main/resources/co
 - The model chooses only from a strict action allowlist; actions are implemented in code rather than arbitrary shell or server-console access.
 - Never put your API key in Git. Keep `.env` private.
 - Mineflayer pathfinding, crafting, combat, and building are best-effort and depend on terrain, permissions, server plugins, recipes, and inventory.
-- The bot has deliberate small imperfections (hesitation, occasional skipped placement, imperfect timing) but does not intentionally destroy builds or waste valuable items.
+- The bot has role-play imperfections such as hesitation, second-guessing a resource estimate, taking a detour, and pausing to re-plan. Placement failures are reported and can be revisited; it does not intentionally damage completed builds.
 - PvP must comply with your server rules and other players' consent. Consider enabling it only in a designated arena.
-- Complex house building is a fixed blueprint, not unrestricted architectural creativity. It may leave gaps if blocks cannot be placed.
+- House building is procedural but bounded to a set of architectural patterns, not unrestricted architectural creativity. It may leave gaps if blocks cannot be placed. The recursive crafting planner covers Mineflayer's crafting-table recipe catalogue; it does not yet automate every furnace, brewing, smithing, or other workstation process.
 - This is an autonomous game agent, not a human. It can make mistakes and should not be given operator privileges.
 - Do not use cracked-account/offline authentication on public servers.
 
