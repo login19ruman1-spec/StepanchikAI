@@ -1,0 +1,17 @@
+{
+  "name": "stepanchik225-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autonomous Mineflayer player for Paper 1.21.4",
+  "type": "module",
+  "scripts": { "start": "node src/index.js", "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "mineflayer": "^4.27.0",
+    "mineflayer-pathfinder": "^2.4.5",
+    "mineflayer-collectblock": "^1.4.1",
+    "minecraft-data": "^3.90.0",
+    "openai": "^4.80.0",
+    "dotenv": "^16.4.7"
+  }
+}
