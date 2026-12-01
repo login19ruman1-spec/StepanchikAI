@@ -27,7 +27,7 @@ Copy `paper-plugin/target/stepanchik-ai-1.0.0.jar` to the server's `plugins/` di
 cd bot
 cp .env.example .env
 # Edit .env and set OPENAI_API_KEY, MC_HOST, MC_PORT.
-npm ci
+npm install
 npm start
 ```
 For Microsoft-authenticated accounts, use Mineflayer's supported Microsoft login flow and complete the browser/device authentication when prompted. Set `MC_AUTH=microsoft` and `MC_USERNAME` to the account email. Do not share session/cache files or credentials. The bot account must own Minecraft Java Edition.
