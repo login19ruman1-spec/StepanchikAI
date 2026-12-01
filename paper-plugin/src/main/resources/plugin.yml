@@ -1,0 +1,12 @@
+name: StepanchikAI
+version: 1.0.0
+main: ru.stepanchik.ai.StepanchikPlugin
+api-version: '1.21'
+commands:
+  stepanchik:
+    description: Stepanchik225 companion bot controls
+    usage: /stepanchik <status|reload|allow|deny>
+    permission: stepanchik.admin
+permissions:
+  stepanchik.admin:
+    default: op
