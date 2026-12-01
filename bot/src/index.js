@@ -20,7 +20,7 @@ bot.loadPlugin(pathfinder);
 let actions;
 let lastChat = 0;
 let thinking = false;
-const externalInvite = /\b(discord|дискорд|телеграм|telegram|личк[ауе]|в\s*личные|созвон|звонок|голосов(ой|ом)\s*(чат|канал|связь)|позвонить|номер(ом)?\s*телефон)\b/i;
+const externalInvite = /\\b(discord|дискорд|дс|телеграм|telegram|личк[ауе]|в\\s*личные|созвон|звонок|войс|voice\\s*chat|голосов(ой|ом)\\s*(чат|канал|связь)|позвонить|номер(ом)?\\s*телефон)\\b/i;
 
 function observation() {
   const pos = bot.entity?.position;
