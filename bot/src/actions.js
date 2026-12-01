@@ -135,13 +135,14 @@ export class Actions {
     if (!current || current.name !== 'air' && current.name !== 'cave_air' && current.name !== 'void_air') return false;
     const item = this.bot.inventory.items().find(i => i.name === blockName);
     if (!item) return false;
+    const Vec3 = this.bot.entity.position.constructor;
     const neighbours = [
-      { d: pos.offset(0,-1,0), face: new (await import('vec3')).Vec3(0,1,0) },
-      { d: pos.offset(0,1,0), face: new (await import('vec3')).Vec3(0,-1,0) },
-      { d: pos.offset(1,0,0), face: new (await import('vec3')).Vec3(-1,0,0) },
-      { d: pos.offset(-1,0,0), face: new (await import('vec3')).Vec3(1,0,0) },
-      { d: pos.offset(0,0,1), face: new (await import('vec3')).Vec3(0,0,-1) },
-      { d: pos.offset(0,0,-1), face: new (await import('vec3')).Vec3(0,0,1) }
+      { d: pos.offset(0,-1,0), face: new Vec3(0,1,0) },
+      { d: pos.offset(0,1,0), face: new Vec3(0,-1,0) },
+      { d: pos.offset(1,0,0), face: new Vec3(-1,0,0) },
+      { d: pos.offset(-1,0,0), face: new Vec3(1,0,0) },
+      { d: pos.offset(0,0,1), face: new Vec3(0,0,-1) },
+      { d: pos.offset(0,0,-1), face: new Vec3(0,0,1) }
     ];
     const support = neighbours.find(n => {
       const b = this.bot.blockAt(n.d);
@@ -159,7 +160,7 @@ export class Actions {
       .find(n => inventory.some(i => i.name === n));
     if (!material) return this.say('Для дома нужны блоки. Сначала соберу материалы.');
     const p = this.bot.entity.position.floored();
-    const origin = p.offset(3, 0, 0);
+    const origin = p.offset(3, -1, 0);
     const width = small ? 5 : 7, depth = small ? 5 : 7, wallHeight = small ? 3 : 4;
     const plan = [];
     // Foundation and floor.
