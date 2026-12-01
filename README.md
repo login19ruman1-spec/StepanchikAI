@@ -1,6 +1,6 @@
 # StepanchikAI
 
-Autonomous Minecraft companion for **Paper 1.21.4**. Stepanchik225 connects as a real Minecraft client (not a Citizens NPC), appears in the online player list, has its own inventory, and can chat, follow, explore, gather basic resources, craft, and build a small shelter.
+Autonomous Minecraft companion for **Paper 1.21.4**. Stepanchik225 connects as a real Minecraft client (not a Citizens NPC), appears in the online player list, and has its own inventory, chat, pathfinding, crafting, equipment, PvP duels, and blueprint-based house building.
 
 ## Architecture
 - `paper-plugin/`: optional Paper 1.21.4 companion plugin (Java 21). Adds admin commands and a server-side allow/deny switch for the bot.
@@ -13,6 +13,7 @@ The bot is a separate client process. **Install the Paper plugin and run the bot
 - Paper 1.21.4, Java 21
 - Node.js 20 or 22
 - OpenAI API key
+- Minecraft Java account with a profile name available for Stepanchik225
 - Offline-mode servers: set `MC_AUTH=offline` only if you own/control the server and understand offline-mode identity risks. Online-mode is the default.
 
 ## Build the Paper plugin
@@ -28,38 +29,50 @@ cd bot
 cp .env.example .env
 # Edit .env and set OPENAI_API_KEY, MC_HOST, MC_PORT.
 npm install
+npm test
 npm start
 ```
-For Microsoft-authenticated accounts, use Mineflayer's supported Microsoft login flow and complete the browser/device authentication when prompted. Set `MC_AUTH=microsoft` and `MC_USERNAME` to the account email. Do not share session/cache files or credentials. The bot account must own Minecraft Java Edition.
+For Microsoft-authenticated accounts, set `MC_AUTH=microsoft` and `MC_USERNAME` to the account email. Complete the Microsoft device/browser authentication when prompted. The Minecraft profile used by that account must be named Stepanchik225. Do not share session/cache files or credentials.
+
+## Gameplay
+The bot can:
+- Follow players, explore, collect nearby logs and remember what happened.
+- Craft useful early-game items when recipes, materials, and a crafting table are available.
+- Equip the best sword and armor it currently carries.
+- Build a small shelter or a larger 7×7 house blueprint with floor, walls, windows, doorway, and raised roof.
+- Fight a named player in a short PvP duel only when the configured server owner explicitly requests it. It will not target the owner or start PvP on its own.
+- Chat in Russian, maintain lightweight local JSON memory, and occasionally choose a useful autonomous action.
+
+Address the bot in public chat, for example:
+- `Stepanchik225, follow`
+- `Stepanchik225, stop`
+- `Stepanchik225, explore`
+- `Stepanchik225, gather wood`
+- `Stepanchik225, craft`
+- `Stepanchik225, gear up`
+- `Stepanchik225, build a house`
+- `Stepanchik225, duel PlayerName` (only accepted from `BOT_OWNER`)
+
+## Social boundary
+Stepanchik225 is a Minecraft-only character. He politely declines voice calls and invitations to Telegram/Discord DMs, does not exchange external contact details, and keeps conversations on this server. In-game public chat is the intended social channel.
 
 ## Configuration
-See [bot/.env.example](bot/.env.example) and [paper-plugin/src/main/resources/config.yml](paper-plugin/src/main/resources/config.yml).
-
-Important variables: `MC_HOST`, `MC_PORT`, `MC_USERNAME`, `MC_AUTH`, `OPENAI_API_KEY`, `OPENAI_MODEL`, `BOT_OWNER`.
-Set `BOT_OWNER` to your Minecraft username to restrict privileged chat commands.
-
-## Chat commands
-- `Stepanchik225, follow` — follow the speaker
-- `Stepanchik225, stop` — stop navigation
-- `Stepanchik225, explore` — walk to a nearby safe position
-- `Stepanchik225, gather wood` — collect nearby logs
-- `Stepanchik225, build a shelter` — build a small shelter from carried blocks
-- `Stepanchik225, <question>` — ask the AI
-
-The bot may also initiate occasional conversation. Its actions are intentionally bounded; it does not have arbitrary shell, filesystem, console, or server-admin access.
+See [bot/.env.example](bot/.env.example) and [paper-plugin/src/main/resources/config.yml](paper-plugin/src/main/resources/config.yml). Set `BOT_OWNER` to your Minecraft username to restrict PvP requests to you.
 
 ## Safety and limitations
 - Run on a test server first and back up your world.
-- The model chooses only from a strict action allowlist; action parameters are validated in code.
+- The model chooses only from a strict action allowlist; actions are implemented in code rather than arbitrary shell or server-console access.
 - Never put your API key in Git. Keep `.env` private.
-- Mineflayer pathfinding/building is best-effort and depends on terrain, permissions, server plugins, and available inventory.
+- Mineflayer pathfinding, crafting, combat, and building are best-effort and depend on terrain, permissions, server plugins, recipes, and inventory.
+- The bot has deliberate small imperfections (hesitation, occasional skipped placement, imperfect timing) but does not intentionally destroy builds or waste valuable items.
+- PvP must comply with your server rules and other players' consent. Consider enabling it only in a designated arena.
+- Complex house building is a fixed blueprint, not unrestricted architectural creativity. It may leave gaps if blocks cannot be placed.
 - This is an autonomous game agent, not a human. It can make mistakes and should not be given operator privileges.
-- Building currently places a modest predefined shelter; it does not yet invent arbitrary large architectural plans.
 - Do not use cracked-account/offline authentication on public servers.
 
 ## Verify locally
 ```bash
-cd bot && npm ci && npm test
+cd bot && npm install && npm test
 cd ../paper-plugin && mvn -B clean verify
 ```
-GitHub Actions runs both checks on pushes and pull requests.
+GitHub Actions runs both checks on pushes and pull requests. CI checks compilation and tests; a live test still requires a real Minecraft server and an authenticated bot account.
