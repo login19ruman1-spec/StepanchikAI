@@ -10,8 +10,8 @@ const name = process.env.BOT_NAME || 'Stepanchik225';
 const memory = new Memory();
 const brain = new Brain(memory);
 const bot = mineflayer.createBot({
-  host: process.env.MC_HOST || '127.0.0.1',
-  port: Number(process.env.MC_PORT || 25565),
+  host: process.env.MC_HOST || '213.152.43.66',
+  port: Number(process.env.MC_PORT || 25635),
   username: process.env.MC_USERNAME || name,
   version: process.env.MC_VERSION || '1.21.4',
   auth: process.env.MC_AUTH || 'microsoft'
@@ -22,7 +22,40 @@ let lastChat = 0;
 let thinking = false;
 const externalInvite = /\b(discord|дискорд|дс|телеграм|telegram|личк[ауе]|в\s*личные|созвон|звонок|войс|voice\s*chat|голосов(ой|ом)\s*(чат|канал|связь)|позвонить|номер(ом)?\s*телефон)\b/i;
 
-function observation() {
+
+const ruItemNames = {
+  'верстак':'crafting_table','кирка':'wooden_pickaxe','каменная кирка':'stone_pickaxe',
+  'железная кирка':'iron_pickaxe','печь':'furnace','сундук':'chest','щит':'shield',
+  'меч':'wooden_sword','каменный меч':'stone_sword','железный меч':'iron_sword',
+  'факел':'torch','хлеб':'bread','ведро':'bucket','стекло':'glass','лестница':'ladder'
+};
+function russianCommand(message) {
+  const text = message.toLowerCase().replace(/[ё]/g,'е').replace(/[!?.,:;]/g,' ').replace(/\\s+/g,' ').trim();
+  const addressed = text.includes(name.toLowerCase()) || text.startsWith('!степанчик') || text.startsWith('степанчик');
+  if (!addressed) return null;
+  const clean = text.replace(/!?степанчик/g,'').trim();
+  if (/^(иди за мной|следуй за мной|за мной|follow)/.test(clean)) return { action:'follow', target:'' };
+  if (/^(стой|остановись|стоп|хватит|stop)/.test(clean)) return { action:'stop' };
+  if (/^(исследуй|гуляй|погуляй|разведай|explore)/.test(clean)) return { action:'explore' };
+  if (/(добудь|собери|наруби|добывай).*(дерев|древесин|брев)|^(дерево|древесина)$/.test(clean)) return { action:'gather_wood' };
+  if (/^(построй|строй|сделай).*(дом|жилищ|убежищ)/.test(clean) || /^(дом|построй дом)$/.test(clean)) return { action:'build_house' };
+  if (/^(экипируйся|надень броню|вооружись|снарядись)/.test(clean)) return { action:'gear_up' };
+  if (/^(скрафти|создай|сделай предмет|крафт)/.test(clean)) {
+    const target = Object.keys(ruItemNames).sort((a,b)=>b.length-a.length).find(k=>clean.includes(k));
+    const raw = clean.match(/(?:скрафти|создай|сделай предмет|крафт)\\s+([a-z0-9_]+)/i)?.[1];
+    return { action:'craft', target: target ? ruItemNames[target] : (raw || '') };
+  }
+  if (/^(дуэль|атакуй|сразись)/.test(clean)) {
+    const target = clean.replace(/^(дуэль|атакуй|сразись)\\s*/,'').trim();
+    return { action:'pvp', target };
+  }
+  if (/^(помощь|команды|что умеешь)/.test(clean)) return { action:'help' };
+  return null;
+}
+function showHelp() {
+  bot.chat('Команды: Степанчик иди за мной; стой; исследуй; добудь дерево; скрафти верстак/кирку/печь; построй дом; экипируйся; дуэль Ник. Всё пишется в чат.');
+}
+\nfunction observation() {
   const pos = bot.entity?.position;
   return {
     health: bot.health, food: bot.food,
