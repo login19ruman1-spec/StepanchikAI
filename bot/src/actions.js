@@ -5,7 +5,7 @@ const choose = values => values[Math.floor(Math.random() * values.length)];
 const countByName = (bot, name) => bot.inventory.items().filter(i => i.name === name).reduce((n,i) => n+i.count, 0);
 
 export class Actions {
-  constructor(bot, memory) { this.bot = bot; this.memory = memory; this.busy = false; this.recentMistakes = 0; }
+  constructor(bot, memory) { this.bot = bot; this.memory = memory; this.busy = false; this.recentMistakes = 0; this.lastHouseSignature = ''; }
   async run(decision, speaker) {
     if (this.busy) return;
     this.busy = true;
@@ -244,6 +244,9 @@ export class Actions {
       add(Math.floor(width/2)-1,1,-2,beamMat); add(Math.floor(width/2)+1,1,-2,beamMat);
       add(Math.floor(width/2)-1,2,-2,beamMat); add(Math.floor(width/2)+1,2,-2,beamMat);
     }
+    const signature=[width,depth,shape,floors,roof,palette.join(',')].join('|');
+    if(signature===this.lastHouseSignature) return this.makeHousePlan(small);
+    this.lastHouseSignature=signature;
     return {plan,width,depth,shape,floors,roof,palette};
   }
   async buildHouse(small=false) {
