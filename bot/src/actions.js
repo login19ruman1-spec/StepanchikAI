@@ -66,7 +66,7 @@ export class Actions {
     const deficit = wanted - have;
     const tableId = mcData.blocksByName.crafting_table?.id;
     let table = tableId ? this.bot.findBlock({ matching: tableId, maxDistance: 5 }) : null;
-    const recipes = this.bot.recipesAll ? this.bot.recipesAll(item.id, table || null) : this.bot.recipesFor(item.id, null, 1, table || null);
+    const recipes = this.bot.recipesAll ? this.bot.recipesAll(item.id, null, table || null) : this.bot.recipesFor(item.id, null, 1, table || null);
     if (!recipes?.length) return false;
     const nextVisiting = new Set(visiting); nextVisiting.add(name);
     for (const recipe of recipes) {
@@ -76,7 +76,8 @@ export class Actions {
       if (!ingredients.length) continue;
       let possible = true;
       for (const ingredient of ingredients) {
-        const ingredientData = mcData.items[ingredient.id];
+        const ingredientId = typeof ingredient === 'number' ? ingredient : ingredient.id;
+        const ingredientData = mcData.items[ingredientId];
         if (!ingredientData) { possible = false; break; }
         const needed = (ingredient.count || 1) * crafts;
         const current = countByName(this.bot, ingredientData.name);
@@ -107,8 +108,16 @@ export class Actions {
       await this.craftItem('crafting_table', 1);
       const tableItem = this.bot.inventory.items().find(i => i.name === 'crafting_table');
       if (tableItem) {
-        await this.bot.equip(tableItem,'hand');
-        try { await this.bot.placeBlock(this.bot.blockAt(this.bot.entity.position.offset(0,-1,0)), new this.bot.entity.position.constructor(0,1,0)); } catch {}
+        const Vec3 = this.bot.entity.position.constructor;
+        const base = this.bot.entity.position.floored();
+        const candidates = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1]];
+        for (const [dx,dy,dz] of candidates) {
+          const target = base.offset(dx,dy,dz);
+          const support = this.bot.blockAt(target.offset(0,-1,0));
+          const air = this.bot.blockAt(target);
+          if (!support || support.boundingBox !== 'block' || !air || !['air','cave_air','void_air'].includes(air.name)) continue;
+          try { await this.bot.equip(tableItem,'hand'); await this.bot.placeBlock(support,new Vec3(0,1,0)); break; } catch {}
+        }
       }
     }
     if (targetName && mcData.itemsByName[targetName]) {
