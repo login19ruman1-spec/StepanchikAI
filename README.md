@@ -7,7 +7,7 @@ Autonomous Minecraft companion for **Paper 1.21.4**. Stepanchik225 connects as a
 - `bot/`: real Mineflayer client (Node.js 20+) with pathfinder, OpenAI decision-making, bounded action tools, and local JSON memory.
 - `.github/workflows/ci.yml`: Java and Node CI checks.
 
-The bot is a separate client process. **Install the Paper plugin and run the bot process separately.** The bot must be allowed to join your server like any other player.
+The bot is a separate client process. **Install the optional Paper plugin and run the bot process separately.** Default connection target is `213.152.43.66:25635`. The bot must be allowed to join your server like any other player.
 
 ## Requirements
 - Paper 1.21.4, Java 21
@@ -32,7 +32,7 @@ npm install
 npm test
 npm start
 ```
-For Microsoft-authenticated accounts, set `MC_AUTH=microsoft` and `MC_USERNAME` to the account email. Complete the Microsoft device/browser authentication when prompted. The Minecraft profile used by that account must be named Stepanchik225. Do not share session/cache files or credentials.
+For Microsoft-authenticated accounts, set `MC_AUTH=microsoft` and `MC_USERNAME` to the account email. Complete the Microsoft device/browser authentication when prompted. The Minecraft profile used by that account must be named Stepanchik225. The supplied `.env.example` already contains the server address and port. `OPENAI_API_KEY` is optional: without it, the bot connects and responds to the built-in Russian commands, but does not have free-form AI dialogue. Microsoft login still requires a genuine Java account; Mineflayer opens the Microsoft device login and caches its token for later use. Do not share session/cache files or credentials.
 
 ## Gameplay
 The bot can:
