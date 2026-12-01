@@ -149,6 +149,11 @@ export class Actions {
       return b && b.boundingBox === 'block';
     });
     if (!support) return false;
+    // Move within normal block-interaction reach instead of trying to build from one spot.
+    if (this.bot.entity.position.distanceTo(pos) > 4.2) {
+      await this.bot.pathfinder.goto(new GoalNear(pos.x, pos.y, pos.z, 3)).catch(() => {});
+      if (this.bot.entity.position.distanceTo(pos) > 5.0) return false;
+    }
     await this.bot.equip(item, 'hand');
     try { await this.bot.placeBlock(this.bot.blockAt(support.d), support.face); return true; }
     catch { return false; }
@@ -185,6 +190,7 @@ export class Actions {
       if (await this.placeAt(pos, material)) placed++;
       else skipped++;
       if (i % 7 === 0) await sleep(180 + Math.random()*220);
+      if (i > 0 && i % 25 === 0) this.say('Строю дальше… Уже ' + placed + ' блоков на месте.');
     }
     this.say(`Дом почти готов: поставил ${placed} блоков. ${skipped ? 'Некоторые места пропустил — потом поправлю.' : 'Вроде получилось ровно!'}`);
     this.memory.remember(`Строил дом: ${placed} блоков поставлено, ${skipped} мест пропущено.`);
