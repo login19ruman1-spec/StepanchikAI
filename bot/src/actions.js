@@ -252,7 +252,7 @@ export class Actions {
       part.material=palette[idx];
     }
     const p=this.bot.entity.position.floored();
-    const origin=p.offset(4,-1,0);
+    const origin=p.offset(4,0,0);
     this.say(choose(['Хочу попробовать домик с другой планировкой.','Так, прикину размеры… Надеюсь, блоков хватит.','Попробую построить что-нибудь не совсем обычное.']));
     let placed=0,failed=0,miscounted=false;
     // Human-like planning imperfection: pause to recount, occasionally fetch a missing stack, then resume.
